@@ -12,10 +12,15 @@
 //
 // Administrators can still override the relay for one installation (testing, private networks)
 // with setup.exe /RELAYHOST=... /RELAYPORT=..., which writes config.ini next to the exe.
-#define RD_RELAY_HOST "10.13.174.12"
+#define RD_RELAY_HOST "bru.com.np"
 #define RD_RELAY_PORT 21116
-#define RD_UPDATE_URL ""
+#define RD_UPDATE_URL "https://bru.com.np/remotedesk/latest.json"
 
 // License activation API (relay/license-server.js, served by server.js next to the updates).
 // Empty = http://<RD_RELAY_HOST>:21117/api
-#define RD_LICENSE_URL ""
+#define RD_LICENSE_URL "https://bru.com.np/remotedesk/api"
+
+// The https:// addresses above go through nginx on the server, which passes /remotedesk/ on to
+// server.js at port 21117 (docs/RemoteDesk - Linux server setup.pdf). If that doesn't answer
+// (HTTPS not set up yet), the app falls back to http://<relay host>:21117 directly. Installations
+// pointed at another relay (setup.exe /RELAYHOST=...) always use that relay's port 21117.

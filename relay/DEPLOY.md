@@ -11,7 +11,7 @@ The apps find it through `src/core/server_config.h`, compiled into every build. 
 address. Set it **before** building the release you hand out:
 
 ```c
-#define RD_RELAY_HOST "relay.yourcompany.com"   // or the server's public IP
+#define RD_RELAY_HOST "bru.com.np"   // or the server's public IP
 #define RD_RELAY_PORT 21116
 #define RD_UPDATE_URL ""                        // empty = http://<RD_RELAY_HOST>:21117/latest.json
 ```
@@ -48,8 +48,8 @@ Logs: `journalctl -u remotedesk-relay -f` (shows devices coming online, calls an
 
 Check from another machine:
 ```sh
-nc -vz relay.yourcompany.com 21116
-curl http://relay.yourcompany.com:21117/latest.json      # 404 "no release published yet" until step 3
+nc -vz bru.com.np 21116
+curl http://bru.com.np:21117/latest.json      # 404 "no release published yet" until step 3
 ```
 
 ## 2. Build the client for your users
@@ -83,18 +83,34 @@ history) and reopens the app. *Later* keeps working; an **Update** button stays 
 
 Upload `files/...exe` before `latest.json`, so no app sees a manifest whose file isn't there yet.
 
-## HTTPS (recommended for updates)
+## HTTPS for updates and licenses (bru.com.np)
 
-The installer is verified by signature either way, but serving updates over HTTPS also hides what is
-downloaded. Put the update server behind nginx or Caddy with a certificate, e.g. Caddy:
+The app asks `https://bru.com.np/remotedesk/latest.json` for updates and `https://bru.com.np/remotedesk/api/...`
+for license activation (`src/core/server_config.h`). nginx on the server holds the certificate and passes
+`/remotedesk/` on to server.js at 127.0.0.1:21117. Until that works the app falls back to
+`http://bru.com.np:21117` directly, so keep port 21117 open during the switch.
 
+```sh
+sudo apt install -y nginx certbot python3-certbot-nginx
+sudo ufw allow 80/tcp && sudo ufw allow 443/tcp
+sudo certbot --nginx -d bru.com.np -d www.bru.com.np
 ```
-updates.yourcompany.com {
-    reverse_proxy 127.0.0.1:21117
-}
+
+Then in the `server { listen 443 ssl; server_name bru.com.np ... }` block certbot made
+(e.g. `/etc/nginx/sites-available/default`), add:
+
+```nginx
+    location /remotedesk/ {
+        proxy_pass http://127.0.0.1:21117/;      # trailing slash: /remotedesk/x -> /x
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;  # license rate limits per real client
+        proxy_read_timeout 300s;
+        client_max_body_size 1m;
+        proxy_buffering off;                      # stream installers straight through
+    }
 ```
 
-and set `#define RD_UPDATE_URL "https://updates.yourcompany.com/latest.json"` in `server_config.h`.
+`sudo nginx -t && sudo systemctl reload nginx`, then check: `curl https://bru.com.np/remotedesk/latest.json`.
 (The relay port 21116 is raw TCP and stays as it is; sessions are already end-to-end encrypted.)
 
 ## Testing one installation against another server

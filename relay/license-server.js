@@ -89,7 +89,11 @@ function check(body, res) {
 
 function handle(req, res) {
   if (req.method !== 'POST') return reply(res, 405, { ok: false, error: 'POST only' });
-  const ip = req.socket.remoteAddress;
+  // Behind nginx on this machine every request comes from 127.0.0.1: use the address nginx saw
+  // (X-Real-IP). Only trusted from loopback, so clients can't fake it on port 21117.
+  let ip = req.socket.remoteAddress || '';
+  const local = ip === '127.0.0.1' || ip === '::1' || ip === '::ffff:127.0.0.1';
+  if (local && req.headers['x-real-ip']) ip = String(req.headers['x-real-ip']);
   readBody(req, (body) => {
     if (!body) return reply(res, 400, { ok: false, error: 'Bad request' });
     try {

@@ -278,3 +278,7 @@ After `READY`, the stream is end-to-end encrypted. Message types are in `src/cor
 - **JPEG instead of a video codec** (H.264 / DeskRT). Full-screen video and scrolling use a lot of bandwidth.
 - **No audio or chat.** File transfer sends whole files (no remote folder browsing); recordings have no sound.
 - **The viewer's ID shown in the prompt is self-reported.** Rely on the security code, not the ID.
+
+## Credits
+
+Designed and developed by **Balram Upadhyay** and **Santosh Kalukunda**: [bru.com.np](https://bru.com.np)

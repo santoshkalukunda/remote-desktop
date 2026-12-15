@@ -27,16 +27,22 @@ static std::string hex(const uint8_t* p, size_t n) {
     return s;
 }
 
+// server.js on the relay itself, bypassing the HTTPS proxy.
+static std::string direct_api_url(const char* path) {
+    std::string host;
+    uint16_t port;
+    relay_address(host, port);
+    return "http://" + join_relay(host, API_PORT) + "/api" + path;
+}
+
 static std::string api_url(const char* path) {
     std::string base = trim(setting(L"LicenseUrl"));   // hidden override, for testing
-    if (base.empty()) base = RD_LICENSE_URL;
-    if (base.empty()) {
-        std::string host;
-        uint16_t port;
-        relay_address(host, port);
-        base = "http://" + join_relay(host, API_PORT) + "/api";
-    }
-    return base + path;
+    if (!base.empty()) return base + path;
+    std::string host;
+    uint16_t port;
+    relay_address(host, port);
+    if (RD_LICENSE_URL[0] && host == RD_RELAY_HOST) return RD_LICENSE_URL + std::string(path);
+    return direct_api_url(path);
 }
 
 std::string device_id() {
@@ -159,9 +165,20 @@ static std::string computer_name() {
 
 static bool post_json(const char* path, const std::string& body, std::string& answer, std::wstring& err) {
     DWORD status = 0;
-    bool ok = http_request("POST", api_url(path), body, L"application/json", 64 * 1024,
-                           [&](const uint8_t* p, size_t n, size_t) { answer.append((const char*)p, n); return true; },
-                           err, &status);
+    auto post = [&](const std::string& url) {
+        answer.clear();
+        return http_request("POST", url, body, L"application/json", 64 * 1024,
+                            [&](const uint8_t* p, size_t n, size_t) { answer.append((const char*)p, n); return true; },
+                            err, &status);
+    };
+    const std::string url = api_url(path);
+    bool ok = post(url);
+    // HTTPS proxy not answering (or not passing /remotedesk/ on yet): ask server.js directly.
+    if ((!ok || answer.find('{') == std::string::npos) && url != direct_api_url(path)) {
+        std::wstring firstErr = err;
+        ok = post(direct_api_url(path));
+        if (!ok) err = firstErr;
+    }
     if (ok && answer.empty()) { err = L"The RemoteDesk server sent an empty answer."; return false; }
     // Our license API always answers JSON. Anything else (e.g. 404/405 text) means the server
     // runs an older server.js without licensing: say so instead of a vague failure.

@@ -207,6 +207,10 @@ void paint(HDC dc, const ui::Palette& Pl, const ui::Fonts& F) {
     }
     if (!L.error.empty())
         ui::text(dc, L.error, ui::rc(QX, QY + 226, IW, 18, S.dpi), F.small, Pl.danger);
+
+    // Credits, under the cards
+    ui::text(dc, L"Designed and developed by Balram Upadhyay and Santosh Kalukunda  ·  bru.com.np",
+             ui::rc(CX, C_PRO.y + CARD_H + 20, CWIDTH, 20, S.dpi), F.small, Pl.faint, DT_CENTER | DT_SINGLELINE | DT_NOPREFIX);
 }
 
 // ---- actions ----

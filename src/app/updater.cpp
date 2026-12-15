@@ -39,7 +39,15 @@ int compare_versions(const std::string& a, const std::string& b) {
 std::string update_url() {
     std::string u = trim(setting(L"UpdateUrl"));   // hidden override, for testing a release
     if (!u.empty()) return u;
-    if (RD_UPDATE_URL[0]) return RD_UPDATE_URL;
+    std::string host;
+    uint16_t port;
+    relay_address(host, port);
+    if (RD_UPDATE_URL[0] && host == RD_RELAY_HOST) return RD_UPDATE_URL;
+    return "http://" + join_relay(host, UPDATE_PORT) + "/latest.json";
+}
+
+// Straight to server.js on the relay, bypassing the HTTPS proxy (fallback while it isn't set up).
+static std::string direct_update_url() {
     std::string host;
     uint16_t port;
     relay_address(host, port);
@@ -71,12 +79,22 @@ static std::string resolve(const std::string& base, const std::string& rel) {
 
 // Reads latest.json from our server into g_st / g_file / g_sha / g_sig / g_url.
 static bool fetch_manifest(std::wstring& err, std::string& ver) {
-    const std::string url = update_url();
+    std::string url = update_url();
     std::string body;
-    bool ok = http_get(url, MAX_MANIFEST, [&](const uint8_t* p, size_t n, size_t) {
-        body.append((const char*)p, n);
-        return true;
-    }, err);
+    auto get = [&](const std::string& u) {
+        body.clear();
+        return http_get(u, MAX_MANIFEST, [&](const uint8_t* p, size_t n, size_t) {
+            body.append((const char*)p, n);
+            return true;
+        }, err);
+    };
+    bool ok = get(url);
+    if ((!ok || json_field(body, "version").empty()) && url != direct_update_url()) {
+        std::wstring firstErr = err;   // HTTPS not answering: try server.js directly (manifest is signed)
+        url = direct_update_url();
+        ok = get(url);
+        if (!ok) err = firstErr;
+    }
     ver = json_field(body, "version");
     if (ok && ver.empty()) { ok = false; err = L"The update server sent an unreadable answer."; }
     if (!ok) return false;
