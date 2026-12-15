@@ -72,7 +72,7 @@ Main docs: `README.md`, `relay/DEPLOY.md` (server), `STORE.md` (Store),
 
 ## 4. Setting up the other PC (build machine)
 
-1. **Get the code.** First, on the old PC, commit and push this branch: `git push -u origin jackrourkek/ui` (it has no remote yet). Then clone it, or copy the folder.
+1. **Get the code:** `git clone https://github.com/santoshkalukunda/remote-desktop.git`, then `git checkout jackrourkek/ui` (all the current work is on this branch).
 2. **Install the tools:**
    - MinGW-w64: `winget install BrechtSanders.WinLibs.POSIX.UCRT`. `g++` must be on PATH. `build.bat` copes with spaces in the path by using the short 8.3 path and `GCC_EXEC_PREFIX`.
    - Inno Setup 6: `winget install JRSoftware.InnoSetup`
