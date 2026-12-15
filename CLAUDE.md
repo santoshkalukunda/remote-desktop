@@ -23,14 +23,14 @@ Main docs: `README.md`, `relay/DEPLOY.md` (server), `STORE.md` (Store),
 
 ## 2. Current state (December 2026)
 
-- **Version:** 1.5.2 is released (`src/core/version.h`). Git branch `jackrourkek/ui`; `main` is older.
+- **Version:** 1.5.3 is released (still on the old server) (`src/core/version.h`). Git branch `jackrourkek/ui`; `main` is older.
 - **Server switch, ready but not released:**
   - The source now points to **bru.com.np** (`src/core/server_config.h`):
     - relay `bru.com.np:21116`
     - updates `https://bru.com.np/remotedesk/latest.json`
     - licenses `https://bru.com.np/remotedesk/api`
   - If HTTPS doesn't answer, the app falls back to `http://<relay host>:21117`.
-  - Released versions up to 1.5.2 still use the **old server, 10.13.174.12**. That is a server.js on the old office PC, serving `relay\updates\` from that PC's copy of this folder.
+  - Released versions up to 1.5.3 still use the **old server, 10.13.174.12**. That is a server.js on the old office PC, serving `relay\updates\` from that PC's copy of this folder.
 - **Credits** ("Designed and developed by Balram Upadhyay and Santosh Kalukunda") are in:
   - the Settings page footer
   - the exe version info (`src/app.rc`)
@@ -57,8 +57,8 @@ Main docs: `README.md`, `relay/DEPLOY.md` (server), `STORE.md` (Store),
 2. **Check it from Windows:**
    - `Test-NetConnection bru.com.np -Port 21116`
    - `curl.exe https://bru.com.np/remotedesk/latest.json`
-3. **Release the switch-over version:** run `release.bat 1.5.3 "Moves to the new server"`.
-4. **Publish 1.5.3 on BOTH servers:**
+3. **Release the switch-over version:** run `release.bat 1.5.4 "Moves to the new server"`.
+4. **Publish 1.5.4 on BOTH servers:**
    - The **old** one (10.13.174.12): installed apps only know that address, and they move to bru.com.np by updating.
    - The **new** one.
 
