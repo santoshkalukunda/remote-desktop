@@ -26,6 +26,18 @@ static bool has_arg(const wchar_t* arg) {
     return found;
 }
 
+// RemoteDesk.exe --connect 123456789: opens a session to that computer (started by Quick Project
+// Manager). Only nine digits are taken; anything else is ignored.
+static std::string connect_arg() {
+    int n = 0;
+    LPWSTR* a = CommandLineToArgvW(GetCommandLineW(), &n);
+    std::string id;
+    for (int i = 1; i + 1 < n && a; ++i)
+        if (!lstrcmpiW(a[i], L"--connect")) { id = connect_address(narrow(a[i + 1])); break; }
+    LocalFree(a);
+    return id;
+}
+
 int WINAPI WinMain(HINSTANCE hi, HINSTANCE, LPSTR, int show) {
     // The service and its agent (setup.exe version; see app/service.cpp).
     if (has_arg(L"--service")) return service_run();
@@ -38,10 +50,25 @@ int WINAPI WinMain(HINSTANCE hi, HINSTANCE, LPSTR, int show) {
         return 0;
     }
 
+    const std::string connectTo = connect_arg();
+
     // One instance per user, so two copies don't fight over the same ID.
     CreateMutexW(nullptr, TRUE, L"Local\\RemoteDeskSingleInstance");
     if (GetLastError() == ERROR_ALREADY_EXISTS) {
-        if (HWND w = FindWindowW(L"RemoteDeskMain", nullptr)) { ShowWindow(w, SW_RESTORE); SetForegroundWindow(w); }
+        HWND w = FindWindowW(L"RemoteDeskMain", nullptr);
+        for (int i = 0; i < 40 && !w && !connectTo.empty(); ++i) {   // the other copy may still be starting
+            Sleep(250);
+            w = FindWindowW(L"RemoteDeskMain", nullptr);
+        }
+        if (w) {
+            ShowWindow(w, SW_RESTORE);
+            SetForegroundWindow(w);
+            if (!connectTo.empty()) {   // the running copy opens the session
+                COPYDATASTRUCT cd{ COPYDATA_CONNECT, (DWORD)connectTo.size(), (void*)connectTo.data() };
+                DWORD_PTR done = 0;
+                SendMessageTimeoutW(w, WM_COPYDATA, 0, (LPARAM)&cd, SMTO_ABORTIFHUNG, 5000, &done);
+            }
+        }
         return 0;
     }
 
@@ -65,6 +92,7 @@ int WINAPI WinMain(HINSTANCE hi, HINSTANCE, LPSTR, int show) {
     HWND hwnd = create_main_window(hi, show);
     if (!agent_link_start()) relay_start();   // with the service, its agent hosts this computer
     updater_check(false);   // quiet check in the background
+    if (!connectTo.empty()) connect_from_outside(connectTo);
 
     MSG m;
     while (GetMessageW(&m, nullptr, 0, 0) > 0) {

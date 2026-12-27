@@ -14,6 +14,10 @@
 // with setup.exe /RELAYHOST=... /RELAYPORT=..., which writes config.ini next to the exe.
 #define RD_RELAY_HOST "bru.com.np"
 #define RD_RELAY_PORT 21116
+// Updates come from the RemoteDesk server itself (server.js serves relay/updates/, nginx passes /remotedesk/ on):
+//   https://bru.com.np/remotedesk/latest.json + files/RemoteDesk-setup-<version>.exe (relay/LINUX-SETUP.md)
+// The manifest is signed with keys/update-signing-key.pem, so the host doesn't need to be trusted. If it
+// doesn't answer, the app falls back to http://<relay host>:21117/latest.json (server.js).
 #define RD_UPDATE_URL "https://bru.com.np/remotedesk/latest.json"
 
 // License activation API (relay/license-server.js, served by server.js next to the updates).

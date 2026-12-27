@@ -109,6 +109,10 @@ bool run_welcome(HINSTANCE hi, WelcomeChoice& choice);
 
 // ---- main window (screens/main_window.cpp) ----
 HWND create_main_window(HINSTANCE hi, int show);
+// Quick Project Manager starts "RemoteDesk.exe --connect <address>"; a running copy gets it by WM_COPYDATA.
+constexpr ULONG_PTR COPYDATA_CONNECT = 0x52444331;   // "RDC1"
+inline std::string connect_address(const std::string& s) { return s.size() == 9 && digits_only(s) == s ? s : std::string(); }
+void connect_from_outside(const std::string& id);
 
 // ---- session window on the host (screens/session_panel.cpp): permissions, send files, disconnect ----
 void show_session_panel(HWND owner, int key);

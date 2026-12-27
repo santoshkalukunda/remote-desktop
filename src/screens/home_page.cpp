@@ -299,6 +299,11 @@ static void connect_to(const std::string& id, std::string pw) {
     std::thread(viewer_session, id, pw, saved).detach();
 }
 
+void connect(const std::string& id) {
+    if (id == my_id()) set_info(INFO_ERROR, L"That's this computer's own address.");
+    else connect_to(id, "");
+}
+
 static void on_connect() {
     std::string id = digits_only(narrow(get_text(IDC_PEER)));
     if (id.size() != 9) {

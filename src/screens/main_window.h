@@ -93,6 +93,7 @@ void show_page(Page p);
 void apply_theme();   // after the theme mode changed
 
 namespace home {
+void connect(const std::string& id);   // open a session to this address, no password given
 void create(HWND hwnd);
 void layout();
 void set_visible(bool on);

@@ -403,6 +403,14 @@ static LRESULT CALLBACK main_proc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
         delete text;
         return 0;
     }
+    case WM_COPYDATA: {   // RemoteDesk.exe --connect <address>, passed on by the second copy
+        auto* cd = (const COPYDATASTRUCT*)lp;
+        if (!cd || cd->dwData != COPYDATA_CONNECT || cd->cbData != 9 || !cd->lpData) return FALSE;
+        const std::string id = connect_address(std::string((const char*)cd->lpData, 9));
+        if (id.empty()) return FALSE;
+        connect_from_outside(id);
+        return TRUE;
+    }
     case WM_DESTROY:
         PostQuitMessage(0);
         return 0;
@@ -411,6 +419,11 @@ static LRESULT CALLBACK main_proc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
 }
 
 }  // namespace mw
+
+void connect_from_outside(const std::string& id) {
+    mw::show_page(mw::PAGE_HOME);
+    mw::home::connect(id);
+}
 
 HWND create_main_window(HINSTANCE hi, int show) {
     WNDCLASSW wc{};

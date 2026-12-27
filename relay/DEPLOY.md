@@ -1,5 +1,7 @@
 # Running the RemoteDesk server
 
+> Step-by-step for the live server (bru.com.np, still to do): **LINUX-SETUP.md** in this folder.
+
 One small Node.js process is the whole server side. Every RemoteDesk app connects to it:
 
 | port  | what | used for |

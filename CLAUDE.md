@@ -23,12 +23,13 @@ Main docs: `README.md`, `relay/DEPLOY.md` (server), `STORE.md` (Store),
 
 ## 2. Current state (December 2026)
 
-- **Version:** 1.5.3 is released (still on the old server) (`src/core/version.h`). Git branch `jackrourkek/ui`; `main` is older.
-- **Server switch, ready but not released:**
-  - The source now points to **bru.com.np** (`src/core/server_config.h`):
-    - relay `bru.com.np:21116`
-    - updates `https://bru.com.np/remotedesk/latest.json`
-    - licenses `https://bru.com.np/remotedesk/api`
+- **Version:** 1.5.6 is released (`src/core/version.h`), signed, MSIX 1.5.6.0 built. Git branch `jackrourkek/ui`; `main` is older.
+- **Server (from 1.5.6, everything on bru.com.np; the server is NOT set up yet, see `relay/LINUX-SETUP.md`):**
+  - relay `bru.com.np:21116`
+  - updates `https://bru.com.np/remotedesk/latest.json` (server.js serves `relay/updates/` through nginx `/remotedesk/`)
+  - licenses `https://bru.com.np/remotedesk/api`
+  - 1.5.4 / 1.5.5 were test builds: 1.5.4 asked diyalodev for updates, 1.5.5 used diyalodev for everything. diyalodev's
+    `public/downloads/remotedesk/` holds 1.5.6 so those copies move back to bru.
   - If HTTPS doesn't answer, the app falls back to `http://<relay host>:21117`.
   - Released versions up to 1.5.3 still use the **old server, 10.13.174.12**. That is a server.js on the old office PC, serving `relay\updates\` from that PC's copy of this folder.
 - **Credits** ("Designed and developed by Balram Upadhyay and Santosh Kalukunda") are in:
@@ -105,6 +106,11 @@ scp relay\updates\files\RemoteDesk-setup-1.5.3.exe root@bru.com.np:/opt/remotede
 scp relay\updates\latest.json root@bru.com.np:/opt/remotedesk/relay/updates/
 ssh root@bru.com.np "chown -R remotedesk:remotedesk /opt/remotedesk/relay/updates"
 ```
+
+**Website download (fonelekha / diyalodev): download only.** `C:\nginx\html\admin-panel\public\downloads\remotedesk\`
+(`RemoteDesk-setup.exe` = copy of the newest installer) feeds the website Downloads page (`/download`). The apps never read
+updates there (from 1.5.6 `RD_UPDATE_URL` is bru). After `release.bat`, optionally copy the new installer over
+`RemoteDesk-setup.exe` (and `files/` + `latest.json`, which the page reads for the version shown).
 
 Apps offer the update the next time they start, or within 6 hours if they stay open. For the Store, upload
 `build\RemoteDesk.msix` as a new submission. The Store needs a higher version each time.

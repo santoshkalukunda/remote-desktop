@@ -4,7 +4,7 @@
 // and tools/release.js. Bump it for every release.
 #define RD_VERSION_MAJOR 1
 #define RD_VERSION_MINOR 5
-#define RD_VERSION_PATCH 3
+#define RD_VERSION_PATCH 6
 
 #define RD_STR2(x) #x
 #define RD_STR(x) RD_STR2(x)
